@@ -1,0 +1,38 @@
+/* coloured pill badges for task statuses */
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: var(--radius-xl);
+  font-size: .75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* green for done */
+.badge-completed {
+  background: var(--green-light);
+  color: #2e7d32;
+}
+
+/* warm amber for in-progress */
+.badge-in-progress {
+  background: var(--amber-light);
+  color: #e65100;
+}
+
+/* neutral grey for not started */
+.badge-not-started {
+  background: var(--grey-light);
+  color: #616161;
+}
+
+.badge-default {
+  background: var(--grey-light);
+  color: var(--text-secondary);
+}
+
+.badge-icon  { font-size: .7rem; }
+.badge-label { font-size: .75rem; }

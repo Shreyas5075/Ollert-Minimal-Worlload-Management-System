@@ -1,0 +1,173 @@
+/*
+  Role detail page
+  Two-column layout: narrow role-list on the left, wide
+  timetable + notes panel on the right.
+*/
+
+.role-detail { max-width: 900px; }
+
+.role-detail-layout {
+  display: flex;
+  gap: 20px;
+}
+
+/* narrow panel listing roles in the same category */
+.role-list-panel {
+  width: 160px;
+  min-width: 160px;
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  align-self: flex-start;
+}
+
+.role-list-header {
+  display: flex;
+  gap: 16px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.role-list-category { color: var(--text-primary); }
+.role-list-year     { color: var(--text-muted); }
+
+.role-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.role-list-item {
+  padding: 10px 14px;
+  font-size: .78rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: var(--transition);
+  border-bottom: 1px solid var(--border-light);
+}
+.role-list-item:last-child { border-bottom: none; }
+.role-list-item:hover { background: rgba(42,127,143,.04); }
+.role-list-item.active {
+  background: rgba(42,127,143,.08);
+  color: var(--teal);
+  font-weight: 600;
+}
+
+/* main panel — fills remaining width */
+.role-main-panel { flex: 1; }
+
+.role-main-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.role-main-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* timetable grid */
+.activity-section { margin-bottom: 24px; }
+
+.activity-heading {
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.timetable-grid {
+  display: flex;
+  gap: 8px;
+}
+
+.timetable-day {
+  flex: 1;
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.timetable-day-header {
+  padding: 8px 6px;
+  text-align: center;
+  font-size: .7rem;
+  font-weight: 600;
+  color: var(--text-white);
+  background: var(--teal);
+}
+
+.timetable-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px;
+}
+
+.timetable-slot {
+  height: 18px;
+  border-radius: 3px;
+  background: #e8edf0;
+  transition: var(--transition);
+}
+/* gold highlight for scheduled slots */
+.timetable-slot.active { background: #f0c87a; }
+
+/* notes panel below the timetable — light purple tint */
+.notes-panel {
+  background: #e8dff0;
+  border-radius: var(--radius-md);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.notes-header { margin-bottom: 8px; }
+.notes-title {
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.btn-add-note {
+  display: inline-block;
+  padding: 4px 12px;
+  font-size: .75rem;
+  color: var(--text-secondary);
+  background: rgba(255,255,255,.5);
+  border: 1px dashed var(--text-muted);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: var(--transition);
+  margin-bottom: 8px;
+}
+.btn-add-note:hover {
+  background: rgba(255,255,255,.8);
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+.note-item {
+  padding: 6px 10px;
+  font-size: .78rem;
+  color: var(--text-secondary);
+  background: rgba(255,255,255,.4);
+  border-radius: var(--radius-sm);
+  margin-top: 6px;
+}
+
+@media (max-width: 768px) {
+  .role-detail-layout { flex-direction: column; }
+  .role-list-panel { width: 100%; min-width: auto; }
+  .timetable-grid  { overflow-x: auto; }
+}

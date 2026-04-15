@@ -1,0 +1,21 @@
+/* outer shell — navbar on top, sidebar + content below */
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.layout-body {
+  display: flex;
+  flex: 1;
+}
+
+/* main content pane scrolls independently from sidebar */
+.layout-main {
+  flex: 1;
+  padding: 24px 28px;
+  background: var(--bg-main);
+  overflow-y: auto;
+  max-height: calc(100vh - 56px); /* 56px = navbar height */
+}

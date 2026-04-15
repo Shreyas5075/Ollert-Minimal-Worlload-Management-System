@@ -1,0 +1,48 @@
+/* stat card — equal-width columns in the dashboard row */
+
+.stat-card {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px 24px;
+  text-align: center;
+  flex: 1;
+  min-width: 160px;
+  transition: var(--transition);
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.stat-title {
+  font-size: .85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.stat-people {
+  font-size: .75rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.stat-hours {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.stat-hours-value { color: var(--text-primary); }
+.stat-hours-divider { color: var(--text-muted); margin: 0 2px; }
+.stat-hours-total { color: var(--text-muted); font-weight: 500; }
+
+.stat-percentage {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--teal);
+}

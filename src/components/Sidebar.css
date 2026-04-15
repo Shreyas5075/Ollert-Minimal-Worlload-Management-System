@@ -1,0 +1,106 @@
+/*
+  Sidebar sits on the left, 240px wide.
+  Uses the same light-grey background as the figma mockup
+  Dr. Sarah showed us. Active item gets a teal left-border.
+*/
+
+.sidebar {
+  width: 240px;
+  min-width: 240px;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  min-height: calc(100vh - 56px);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+/* user info block at the top of sidebar */
+.sidebar-user {
+  padding: 20px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-avatar {
+  width: 36px; height: 36px;
+  border-radius: var(--radius-full);
+  background: var(--teal);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: .9rem;
+  flex-shrink: 0;
+}
+
+.sidebar-user-name {
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.sidebar-nav { padding: 8px 0; }
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: var(--transition);
+  border-left: 3px solid transparent;
+  font-size: .85rem;
+  color: var(--text-secondary);
+}
+
+.sidebar-item:hover {
+  background: rgba(42,127,143,.06);
+  color: var(--text-primary);
+}
+
+/* active state — teal left accent + subtle shadow */
+.sidebar-item.active {
+  background: var(--sidebar-active);
+  color: var(--teal);
+  font-weight: 600;
+  border-left-color: var(--teal);
+  box-shadow: var(--shadow-sm);
+}
+
+/* indent children and grandchildren progressively */
+.sidebar-item.child      { padding-left: 36px; font-size: .82rem; }
+.sidebar-item.grandchild { padding-left: 52px; font-size: .8rem; }
+
+.sidebar-item-text { font-weight: 500; }
+
+.sidebar-arrow {
+  font-size: 1rem;
+  font-weight: 700;
+  transition: transform .2s ease;
+  color: var(--text-muted);
+}
+.sidebar-arrow.open { transform: rotate(90deg); }
+
+.sidebar-children { overflow: hidden; }
+.sidebar-section  { border-bottom: none; }
+
+/* role count badges in admin sidebar */
+.role-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.role-badge {
+  font-size: .7rem;
+  background: var(--teal);
+  color: white;
+  padding: 2px 8px;
+  border-radius: var(--radius-xl);
+  font-weight: 500;
+}

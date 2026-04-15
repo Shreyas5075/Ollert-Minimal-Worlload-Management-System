@@ -1,0 +1,308 @@
+/*
+  Admin workload page styles.
+  Staff cards stack vertically; clicking one expands
+  to show the task table. People grid sits below.
+*/
+
+.admin-workload { max-width: 900px; }
+
+.workload-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+/* ---- staff card list ---- */
+.staff-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.staff-card {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+}
+.staff-card:hover { box-shadow: var(--shadow-md); }
+
+/* highlighted border when expanded */
+.staff-card.expanded {
+  border-color: var(--teal);
+  box-shadow: 0 2px 12px rgba(42,127,143,.12);
+}
+
+.staff-card-main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.staff-card-main:hover { background: rgba(42,127,143,.02); }
+
+.staff-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 200px;
+}
+
+.staff-avatar {
+  width: 40px; height: 40px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, var(--teal), var(--teal-light));
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: .9rem;
+  flex-shrink: 0;
+}
+
+.staff-name-area {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.staff-name {
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.btn-task-tracker {
+  font-size: .7rem;
+  color: var(--teal);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-weight: 500;
+  text-align: left;
+}
+.btn-task-tracker:hover { text-decoration: underline; }
+
+/* inline category tabs on each staff row */
+.staff-category-tabs {
+  display: flex;
+  gap: 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.staff-tab {
+  padding: 5px 10px;
+  font-size: .7rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: var(--transition);
+  border-right: 1px solid var(--border);
+}
+.staff-tab:last-child { border-right: none; }
+.staff-tab.active { background: var(--teal); color: white; }
+.staff-tab:hover:not(.active) { background: var(--grey-light); }
+
+/* utilisation bar */
+.staff-progress {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 150px;
+}
+
+.staff-progress-track {
+  flex: 1;
+  height: 10px;
+  border-radius: 20px;
+  background: #e9ecef;
+  overflow: hidden;
+}
+
+.staff-progress-fill {
+  height: 100%;
+  border-radius: 20px;
+  transition: width .6s ease;
+}
+
+.staff-progress-text {
+  font-size: .72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* expanded task table panel */
+.staff-expanded {
+  border-top: 1px solid var(--border);
+  padding: 16px;
+  background: #fafbfc;
+  animation: slideDown .3s ease;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; max-height: 0; }
+  to   { opacity: 1; max-height: 500px; }
+}
+
+.admin-task-table {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.btn-add-task {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 6px 16px;
+  background: var(--teal);
+  color: var(--text-white);
+  border: none;
+  border-radius: var(--radius-xl);
+  font-size: .78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.btn-add-task:hover {
+  background: var(--teal-dark);
+  transform: translateY(-1px);
+}
+
+/* task table (also used in RolesHistory — keep in sync) */
+.task-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.task-table thead { background: #f8f9fa; }
+.task-table th {
+  padding: 10px 14px;
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.task-table td {
+  padding: 10px 14px;
+  font-size: .8rem;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.task-name { font-weight: 500; }
+
+.due-date-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  background: #e3f2fd;
+  color: #1565c0;
+  border-radius: var(--radius-sm);
+  font-size: .72rem;
+  font-weight: 500;
+}
+
+.task-notes {
+  color: var(--text-muted);
+  font-size: .75rem;
+}
+
+/* ---- people grid ---- */
+.people-section { margin-top: 16px; }
+
+.section-heading {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 16px;
+}
+
+.people-search-row { margin-bottom: 16px; }
+
+.search-input {
+  width: 100%;
+  max-width: 320px;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: .82rem;
+  transition: var(--transition);
+  background: var(--bg-white);
+}
+.search-input:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(42,127,143,.1);
+}
+
+.people-grid {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.people-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: var(--transition);
+  padding: 12px;
+  border-radius: var(--radius-md);
+}
+.people-card:hover { background: rgba(42,127,143,.05); }
+
+.people-avatar {
+  width: 48px; height: 48px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, var(--teal), var(--blue-medium));
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+/* dashed circle for the "add new" button */
+.people-avatar.add {
+  background: var(--bg-white);
+  border: 2px dashed var(--teal);
+  color: var(--teal);
+  font-size: 1.3rem;
+}
+
+.people-name {
+  font-size: .75rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.people-name.add-label {
+  color: var(--teal);
+  font-size: .7rem;
+}
+
+@media (max-width: 768px) {
+  .staff-card-main {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .staff-info { min-width: auto; }
+  .staff-progress { width: 100%; }
+}

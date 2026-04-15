@@ -1,0 +1,65 @@
+/* sticky top bar with teal gradient to match UoL CS branding */
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, var(--teal-dark), var(--teal));
+  padding: 12px 24px;
+  min-height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+
+.navbar-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.navbar-brand {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--text-white);
+  letter-spacing: 2px;
+}
+
+.navbar-subtitle {
+  font-size: .75rem;
+  color: rgba(255,255,255,.8);
+  font-weight: 400;
+}
+
+.navbar-right { display: flex; align-items: center; }
+
+.university-crest {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.crest-icon { display: flex; align-items: center; }
+
+.crest-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+/* "UNIVERSITY OF" sits small above the bolder "LIVERPOOL" */
+.crest-uni {
+  font-size: .6rem;
+  color: rgba(255,255,255,.85);
+  font-weight: 400;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.crest-name {
+  font-size: .85rem;
+  color: var(--text-white);
+  font-weight: 700;
+  letter-spacing: 1px;
+}
