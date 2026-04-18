@@ -4,7 +4,7 @@
   the only difference is the admin cards have a `people` line.
 */
 
-.dashboard { max-width: 800px; }
+.dashboard { max-width: 100%; }
 
 .dashboard-header {
   display: flex;
@@ -102,6 +102,19 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
+}
+
+.status-bar-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 100px;
+}
+
+.status-bar-hours {
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 .status-bar {

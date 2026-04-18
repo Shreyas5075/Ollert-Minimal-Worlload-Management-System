@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 // page-level components
 import LoginPage from './pages/LoginPage';
 import StandardDashboard from './pages/StandardDashboard';
+import UserWorkload from './pages/UserWorkload';
 import RolesHistory from './pages/RolesHistory';
 import RoleDetail from './pages/RoleDetail';
 import AdminDashboard from './pages/AdminDashboard';
@@ -24,6 +25,7 @@ function App() {
 
         {/* standard user pages */}
         <Route path="/user/dashboard" element={<StandardDashboard />} />
+        <Route path="/user/workload" element={<UserWorkload />} />
         <Route path="/user/roles-history" element={<RolesHistory />} />
         <Route path="/user/role-detail" element={<RoleDetail />} />
         <Route path="/user/notes" element={<NotesPage />} />

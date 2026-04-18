@@ -11,6 +11,9 @@ const TABS = ['Teaching', 'Research', 'Administration'];
   Roles history page — tabbed view that shows task tables
   grouped by year under each workload category.
 
+  Updated per Figma: now filtered to show BOTH 2025 and 2026
+  data so users can review their full academic history across years.
+
   If the user arrives via sidebar links for Research or
   Administration, the URL will have ?tab=research etc.
   so we read that on mount and pre-select the right tab.
@@ -27,6 +30,8 @@ export default function RolesHistory() {
 
   // grab the data for whatever category is selected
   const categoryData = rolesHistory[activeTab.toLowerCase()] || {};
+
+  // show both 2025 and 2026 for historical context
   const years = Object.keys(categoryData).sort();
 
   return (

@@ -7,8 +7,11 @@ import './Dashboard.css';
 /*
   Dashboard for a regular staff member (e.g. Zulikram).
   Three stat cards across the top, then a donut chart on the left
-  and progress bars on the right, and finally a status bar at the
-  bottom that shows overall workload health (green/amber/red).
+  and progress bars on the right, and finally a combined status bar
+  at the bottom showing overall workload health across all 3 categories.
+
+  Updated to show "DASHBOARD 2026" per Figma spec, and the status
+  bar now dynamically computes from teaching + research + admin hours.
 */
 export default function StandardDashboard() {
   const { teaching, research, administration } = standardUserWorkload;
@@ -20,11 +23,27 @@ export default function StandardDashboard() {
     { label: 'Administration', value: administration.used, max: administration.total, color: '#1e3a5f' },
   ];
 
+  // combined status bar — sum of all three categories
+  const totalUsed = teaching.used + research.used + administration.used;
+  const totalMax  = teaching.total + research.total + administration.total;
+  const overallPct = Math.round((totalUsed / totalMax) * 100);
+
+  // colour-code status: green < 50%, amber 50-74%, red >= 75%
+  let statusColor = '#43a047';
+  let statusLabel = 'Green';
+  if (overallPct >= 75) {
+    statusColor = '#e53935';
+    statusLabel = 'Red';
+  } else if (overallPct >= 50) {
+    statusColor = '#ffc107';
+    statusLabel = 'Amber';
+  }
+
   return (
     <Layout userName="Zulikram Zainuddin" navSubtitle="Zulikram Zainuddin">
       <div className="dashboard" id="standard-dashboard">
         <div className="dashboard-header">
-          <h2 className="dashboard-title">DASHBOARD</h2>
+          <h2 className="dashboard-title">DASHBOARD 2026</h2>
           <button className="btn-print" id="btn-print-dashboard" onClick={() => window.print()}>
             Print
           </button>
@@ -61,12 +80,18 @@ export default function StandardDashboard() {
           </div>
         </div>
 
-        {/* overall status indicator — 65% is comfortably green */}
+        {/* combined status bar — all 3 categories rolled up */}
         <div className="status-bar-container" id="status-bar">
-          <div className="status-bar">
-            <div className="status-bar-fill" style={{ width: '65%' }} />
+          <div className="status-bar-info">
+            <span className="status-bar-hours">{totalUsed}hr / {totalMax}hr</span>
           </div>
-          <span className="status-label">Green</span>
+          <div className="status-bar">
+            <div
+              className="status-bar-fill"
+              style={{ width: `${overallPct}%`, backgroundColor: statusColor }}
+            />
+          </div>
+          <span className="status-label" style={{ color: statusColor }}>{statusLabel}</span>
         </div>
       </div>
     </Layout>

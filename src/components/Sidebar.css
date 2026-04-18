@@ -44,7 +44,10 @@
   color: var(--text-primary);
 }
 
-.sidebar-nav { padding: 8px 0; }
+.sidebar-nav {
+  padding: 8px 0;
+  flex: 1;          /* push logout to the bottom */
+}
 
 .sidebar-item {
   display: flex;
@@ -103,4 +106,28 @@
   padding: 2px 8px;
   border-radius: var(--radius-xl);
   font-weight: 500;
+}
+
+/* ---- Logout button pinned at sidebar bottom ---- */
+.sidebar-logout-area {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+}
+
+.sidebar-logout-btn {
+  width: 100%;
+  padding: 10px 0;
+  background: #c62828;
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: .85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s ease;
+  letter-spacing: .3px;
+}
+
+.sidebar-logout-btn:hover {
+  background: #b71c1c;
 }

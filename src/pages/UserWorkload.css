@@ -1,0 +1,142 @@
+/*
+  Styles for the standard user workload page.
+  Reuses patterns from RolesHistory and Dashboard where possible.
+*/
+
+.user-workload {
+  max-width: 100%;
+}
+
+.user-workload .workload-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.user-workload .page-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: .5px;
+}
+
+/* ---- Combined status bar ---- */
+.workload-status-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 22px;
+}
+
+.workload-status-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 90px;
+}
+
+.workload-status-label {
+  font-size: .72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+
+.workload-status-hours {
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.workload-status-track {
+  flex: 1;
+  height: 20px;
+  background: #e9ecef;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+
+.workload-status-fill {
+  height: 100%;
+  border-radius: var(--radius-xl);
+  transition: width .8s ease;
+}
+
+.workload-status-text {
+  font-size: .85rem;
+  font-weight: 700;
+  min-width: 50px;
+  text-align: right;
+}
+
+/* ---- Category tabs ---- */
+.workload-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.workload-tab-btn {
+  padding: 8px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-white);
+  color: var(--text-secondary);
+  font-size: .82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.workload-tab-btn:hover {
+  background: rgba(42,127,143,.06);
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+.workload-tab-btn.active {
+  background: var(--teal);
+  color: #fff;
+  border-color: var(--teal);
+  font-weight: 600;
+}
+
+/* ---- Table section ---- */
+.workload-table-section {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.no-tasks {
+  text-align: center;
+  padding: 24px;
+  color: var(--text-muted);
+  font-style: italic;
+  font-size: .85rem;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 768px) {
+  .workload-tabs {
+    flex-wrap: wrap;
+  }
+
+  .workload-status-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .workload-status-text {
+    text-align: center;
+  }
+}

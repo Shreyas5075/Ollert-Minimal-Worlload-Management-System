@@ -6,8 +6,8 @@ import './Dashboard.css';
 
 /*
   Admin dashboard — same layout as the standard one but the stat
-  cards include a "people" count, and Sarah's overall workload
-  bar is lower (45%) because not all staff have logged hours yet.
+  cards include a "people" count. Updated to show "DASHBOARD 2026"
+  and use a dynamic combined status bar across all 3 categories.
 */
 export default function AdminDashboard() {
   const { teaching, research, administration } = adminWorkload;
@@ -18,11 +18,27 @@ export default function AdminDashboard() {
     { label: 'Administration', value: administration.used, max: administration.total, color: '#1e3a5f' },
   ];
 
+  // combined status bar — sum of all three categories
+  const totalUsed = teaching.used + research.used + administration.used;
+  const totalMax  = teaching.total + research.total + administration.total;
+  const overallPct = Math.round((totalUsed / totalMax) * 100);
+
+  // colour-code status: green < 50%, amber 50-74%, red >= 75%
+  let statusColor = '#43a047';
+  let statusLabel = 'Green';
+  if (overallPct >= 75) {
+    statusColor = '#e53935';
+    statusLabel = 'Red';
+  } else if (overallPct >= 50) {
+    statusColor = '#ffc107';
+    statusLabel = 'Amber';
+  }
+
   return (
     <Layout userName="Dr. Sarah Thompson" isAdmin navSubtitle="Dr. Sarah Thompson">
       <div className="dashboard" id="admin-dashboard">
         <div className="dashboard-header">
-          <h2 className="dashboard-title">DASHBOARD</h2>
+          <h2 className="dashboard-title">DASHBOARD 2026</h2>
           <button className="btn-print" id="btn-print-admin" onClick={() => window.print()}>
             Print
           </button>
@@ -75,12 +91,18 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* 45% — lower than standard dash because data entry is still ongoing */}
+        {/* combined status bar — all 3 categories rolled up */}
         <div className="status-bar-container" id="admin-status-bar">
-          <div className="status-bar">
-            <div className="status-bar-fill" style={{ width: '45%' }} />
+          <div className="status-bar-info">
+            <span className="status-bar-hours">{totalUsed}hr / {totalMax}hr</span>
           </div>
-          <span className="status-label">Green</span>
+          <div className="status-bar">
+            <div
+              className="status-bar-fill"
+              style={{ width: `${overallPct}%`, backgroundColor: statusColor }}
+            />
+          </div>
+          <span className="status-label" style={{ color: statusColor }}>{statusLabel}</span>
         </div>
       </div>
     </Layout>

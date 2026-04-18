@@ -4,7 +4,7 @@
   to show the task table. People grid sits below.
 */
 
-.admin-workload { max-width: 900px; }
+.admin-workload { max-width: 100%; }
 
 .workload-header {
   display: flex;
