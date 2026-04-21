@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import './Sidebar.css';
+
+import { useAuth } from '../context/AuthContext';
+import { api } from '../api';
 
 /*
   Collapsible sidebar navigation.
@@ -15,9 +18,75 @@ import './Sidebar.css';
 export default function Sidebar({ userName, isAdmin = false }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const { logout } = useAuth();
 
   // accordion states — only admin needs the roles dropdown now
   const [rolesOpen, setRolesOpen] = useState(false);
+  const [roleCounts, setRoleCounts] = useState({ teaching: 0, research: 0, administration: 0 });
+
+  useEffect(() => {
+    if (isAdmin) {
+      api.getAllAssignments()
+      .then(async (assignments) => {
+        if (!assignments) return;
+        const rolesMap = new Map();
+        const roles = await api.getRoles();
+        (roles || []).forEach(r => rolesMap.set(r.role_id, r));
+        
+        const userCategories = {};
+        assignments.forEach(a => {
+          const u_id = a.user_id;
+          if (!userCategories[u_id]) userCategories[u_id] = new Set();
+          const role = rolesMap.get(a.role_id) || {};
+          const cat = (role.category || '').toLowerCase();
+          if (cat.includes('teach')) userCategories[u_id].add('teaching');
+          else if (cat.includes('research')) userCategories[u_id].add('research');
+          else userCategories[u_id].add('administration');
+        });
+
+        // Mix in local mock people/tasks
+        try {
+          const localTasksRaw = localStorage.getItem('ollert_admin_tasks');
+          const localTasks = localTasksRaw ? JSON.parse(localTasksRaw) : [];
+          const localPeopleRaw = localStorage.getItem('ollert_admin_people');
+          const localPeople = localPeopleRaw ? JSON.parse(localPeopleRaw) : [];
+
+          localPeople.forEach(lp => {
+             let hasTeaching = false, hasResearch = false, hasAdmin = false;
+             localTasks.forEach(t => {
+                 if(t.userId === lp.id) {
+                     const c = t.category.toLowerCase();
+                     if(c === 'teaching') hasTeaching = true;
+                     if(c === 'research') hasResearch = true;
+                     if(c === 'administration') hasAdmin = true;
+                 }
+             });
+             // We just merge generic people if they have tasks directly
+          });
+          
+          Object.values(localTasks).forEach(lt => {
+            const lp_id = lt.userId;
+            if (!userCategories[lp_id]) userCategories[lp_id] = new Set();
+            const c = lt.category.toLowerCase();
+            if (c === 'teaching' || c === 'research' || c === 'administration') {
+              userCategories[lp_id].add(c);
+            }
+          });
+        } catch(e) {
+          console.error(e);
+        }
+
+        let tCount = 0, rCount = 0, aCount = 0;
+        Object.values(userCategories).forEach(cats => {
+          if (cats.has('teaching')) tCount++;
+          if (cats.has('research')) rCount++;
+          if (cats.has('administration')) aCount++;
+        });
+        setRoleCounts({ teaching: tCount, research: rCount, administration: aCount });
+      })
+      .catch(console.error);
+    }
+  }, [isAdmin]);
 
   const basePath = isAdmin ? '/admin' : '/user';
 
@@ -26,6 +95,7 @@ export default function Sidebar({ userName, isAdmin = false }) {
 
   // log the user out and send them back to login
   function handleLogout() {
+    logout();
     navigate('/login');
   }
 
@@ -58,6 +128,15 @@ export default function Sidebar({ userName, isAdmin = false }) {
           <span className="sidebar-item-text">Workload</span>
         </div>
 
+        {/* ---- Workload History ---- */}
+        <div
+          className={`sidebar-item ${isActive(`${basePath}/workload-history`) ? 'active' : ''}`}
+          onClick={() => navigate(`${basePath}/workload-history`)}
+          id="nav-workload-history"
+        >
+          <span className="sidebar-item-text">Workload History</span>
+        </div>
+
         {/* ---- Standard user: Roles History as its own top-level item ---- */}
         {!isAdmin && (
           <div
@@ -83,17 +162,26 @@ export default function Sidebar({ userName, isAdmin = false }) {
 
             {rolesOpen && (
               <div className="sidebar-children">
-                <div className="sidebar-item child role-count">
+                <div 
+                  className={`sidebar-item child role-count ${location.search.includes('tab=teaching') ? 'active' : ''}`}
+                  onClick={(e) => { e.stopPropagation(); navigate('/admin/roles?tab=teaching'); }}
+                >
                   <span className="sidebar-item-text">Teacher</span>
-                  <span className="role-badge">10 People</span>
+                  <span className="role-badge">{roleCounts.teaching} People</span>
                 </div>
-                <div className="sidebar-item child role-count">
+                <div 
+                  className={`sidebar-item child role-count ${location.search.includes('tab=research') ? 'active' : ''}`}
+                  onClick={(e) => { e.stopPropagation(); navigate('/admin/roles?tab=research'); }}
+                >
                   <span className="sidebar-item-text">Researcher</span>
-                  <span className="role-badge">15 People</span>
+                  <span className="role-badge">{roleCounts.research} People</span>
                 </div>
-                <div className="sidebar-item child role-count">
+                <div 
+                  className={`sidebar-item child role-count ${location.search.includes('tab=administration') ? 'active' : ''}`}
+                  onClick={(e) => { e.stopPropagation(); navigate('/admin/roles?tab=administration'); }}
+                >
                   <span className="sidebar-item-text">Administrator</span>
-                  <span className="role-badge">5 People</span>
+                  <span className="role-badge">{roleCounts.administration} People</span>
                 </div>
               </div>
             )}

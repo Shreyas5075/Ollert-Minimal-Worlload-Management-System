@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Layout from '../components/Layout';
 import { roleDetail } from '../data/mockData';
 import './RoleDetail.css';
@@ -14,7 +14,28 @@ import './RoleDetail.css';
 */
 export default function RoleDetail() {
   const [selectedRole, setSelectedRole] = useState('rl_bd'); // Big Data selected
-  const [notes, setNotes] = useState(roleDetail.notes);
+  
+  // Local persistence for role notes, matching notes to their specific role ID
+  const [notes, setNotes] = useState(() => {
+    const saved = localStorage.getItem(`ollert_role_notes_${selectedRole}`);
+    return saved ? JSON.parse(saved) : roleDetail.notes;
+  });
+
+  useEffect(() => {
+    localStorage.setItem(`ollert_role_notes_${selectedRole}`, JSON.stringify(notes));
+  }, [notes, selectedRole]);
+
+  // Load correct notes when switching roles
+  useEffect(() => {
+    const saved = localStorage.getItem(`ollert_role_notes_${selectedRole}`);
+    setNotes(saved ? JSON.parse(saved) : roleDetail.notes);
+  }, [selectedRole]);
+
+  function handleAddNote() {
+    const text = prompt('Enter note text:');
+    if (!text) return;
+    setNotes([...notes, { id: Date.now(), text }]);
+  }
 
   const { title, category, year, roles, timetable } = roleDetail;
 
@@ -83,7 +104,7 @@ export default function RoleDetail() {
               </div>
               <button
                 className="btn-add-note"
-                onClick={() => setNotes([...notes, { id: Date.now(), text: '' }])}
+                onClick={handleAddNote}
               >
                 add notes +
               </button>

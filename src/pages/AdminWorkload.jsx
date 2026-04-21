@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Layout from '../components/Layout';
 import StatusBadge from '../components/StatusBadge';
-import { staffMembers, staffTasks } from '../data/mockData';
+import { useAuth } from '../context/AuthContext';
+import { api } from '../api';
+import LoadingSpinner from '../components/LoadingSpinner';
+import './AdminWorkload.css';
 import './AdminWorkload.css';
 
 /*
@@ -18,13 +21,131 @@ import './AdminWorkload.css';
   so Sarah can quickly see who's in her department.
 */
 export default function AdminWorkload() {
-  // Joel is expanded by default since he's the one Sarah usually checks
-  const [expandedUser, setExpandedUser] = useState('staff-003');
+  const { user } = useAuth();
+  const [expandedUser, setExpandedUser] = useState(null);
   const [activeTabMap, setActiveTabMap]  = useState({});
   const [searchTerm, setSearchTerm]      = useState('');
+  
+  // Local persistence for mock added tasks & people
+  const [localTasks, setLocalTasks] = useState(() => {
+    const saved = localStorage.getItem('ollert_admin_tasks');
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [localPeople, setLocalPeople] = useState(() => {
+    const saved = localStorage.getItem('ollert_admin_people');
+    return saved ? JSON.parse(saved) : [];
+  });
+  
+  // Save to local storage whenever they change
+  useEffect(() => {
+    localStorage.setItem('ollert_admin_tasks', JSON.stringify(localTasks));
+  }, [localTasks]);
+  useEffect(() => {
+    localStorage.setItem('ollert_admin_people', JSON.stringify(localPeople));
+  }, [localPeople]);
+  
+  const [staffList, setStaffList] = useState([]);
+  const [staffData, setStaffData] = useState({});
+  const [loading, setLoading] = useState(true);
 
-  // pick a bar colour based on how close someone is to capacity
+  useEffect(() => {
+    if (user && user.is_admin) {
+      Promise.all([
+        api.getUsers(),
+        api.getRoles()
+      ]).then(async ([usersRes, rolesRes]) => {
+        const users = usersRes || [];
+        const rolesList = rolesRes || [];
+        const rolesMap = new Map();
+        rolesList.forEach(r => rolesMap.set(r.role_id, r));
+
+        const formattedStaff = [];
+        const taskMap = {};
+
+        const allAssignments = await api.getAllAssignments() || [];
+        
+        // Group assignments by user
+        const assignmentsByUser = {};
+        allAssignments.forEach(a => {
+           if (!assignmentsByUser[a.user_id]) assignmentsByUser[a.user_id] = [];
+           assignmentsByUser[a.user_id].push(a);
+        });
+
+        for (const u of users) {
+          const u_id = u.user_id || u.id;
+          const assignments = assignmentsByUser[u_id] || [];
+          
+          let teachHrs = 0, resHrs = 0, admHrs = 0;
+          const uTasks = { teaching: [], research: [], administration: [] };
+          
+          assignments.forEach(a => {
+            const role = rolesMap.get(a.role_id) || {};
+            const hrs = a.allocated_hrs || 0;
+            const categoryTitle = (role.category || '').toLowerCase();
+            let catKey = 'administration';
+            if (categoryTitle.includes('teach')) catKey = 'teaching';
+            else if (categoryTitle.includes('research')) catKey = 'research';
+
+            if (catKey === 'teaching') teachHrs += hrs;
+            else if (catKey === 'research') resHrs += hrs;
+            else admHrs += hrs;
+
+            uTasks[catKey].push({
+              id: a.assign_id || Math.random().toString(),
+              task: role.title || 'Unknown Task',
+              totalHour: hrs + ' Hour',
+              dueDate: a.due_date || 'No Date',
+              status: a.status || 'Not started',
+              notes: a.notes || ''
+            });
+          });
+
+          // Mix in local mock tasks for this user
+          localTasks.forEach(lt => {
+            if (lt.userId === u_id) {
+              const ltCat = lt.category.toLowerCase();
+              if (uTasks[ltCat]) {
+                uTasks[ltCat].push(lt.taskData);
+                if (ltCat === 'teaching') teachHrs += parseInt(lt.taskData.totalHour) || 0;
+                else if (ltCat === 'research') resHrs += parseInt(lt.taskData.totalHour) || 0;
+                else admHrs += parseInt(lt.taskData.totalHour) || 0;
+              }
+            }
+          });
+
+          taskMap[u_id] = uTasks;
+          formattedStaff.push({
+            id: u_id,
+            name: u.full_name || u.email,
+            shortName: (u.full_name || u.email).split(' ')[0],
+            teaching: { used: teachHrs, total: 100 },
+            research: { used: resHrs, total: 100 },
+            administration: { used: admHrs, total: 100 }
+          });
+        }
+        
+        // Mix in local mock people
+        localPeople.forEach(lp => {
+          formattedStaff.push(lp);
+          taskMap[lp.id] = { teaching: [], research: [], administration: [] };
+          // find their tasks if any
+          localTasks.forEach(lt => {
+            if (lt.userId === lp.id && taskMap[lp.id][lt.category]) {
+              taskMap[lp.id][lt.category].push(lt.taskData);
+            }
+          });
+        });
+
+        setStaffList(formattedStaff);
+        setStaffData(taskMap);
+        if (formattedStaff.length > 0) setExpandedUser(formattedStaff[0].id);
+        setLoading(false);
+      });
+    }
+  }, [user, localTasks, localPeople]);
+
   function getBarColor(used, total) {
+    if (total === 0) return '#43a047';
     const ratio = used / total;
     if (ratio >= 0.75) return '#e53935';  // red — overloaded
     if (ratio >= 0.50) return '#ffc107';  // amber — watch this
@@ -35,7 +156,41 @@ export default function AdminWorkload() {
     setExpandedUser(expandedUser === id ? null : id);
   }
 
-  // each staff card tracks its own selected tab independently
+  function handleAddTask(staffId, activeTab) {
+    const taskName = prompt(`Enter new ${activeTab} task name:`);
+    if (!taskName) return;
+    const hours = prompt('Enter allocated hours (e.g. 5):', '5') || '5';
+    
+    const newTask = {
+      userId: staffId,
+      category: activeTab,
+      taskData: {
+        id: `mock_t_${Date.now()}`,
+        task: taskName,
+        totalHour: `${hours} Hour`,
+        dueDate: 'TBD',
+        status: 'Not started',
+        notes: ''
+      }
+    };
+    setLocalTasks([...localTasks, newTask]);
+  }
+
+  function handleAddPerson() {
+    const personName = prompt('Enter new staff member full name:');
+    if (!personName) return;
+    
+    const newPerson = {
+      id: `mock_p_${Date.now()}`,
+      name: personName,
+      shortName: personName.split(' ')[0],
+      teaching: { used: 0, total: 100 },
+      research: { used: 0, total: 100 },
+      administration: { used: 0, total: 100 }
+    };
+    setLocalPeople([...localPeople, newPerson]);
+  }
+
   function getActiveTab(staffId) {
     return activeTabMap[staffId] || 'teaching';
   }
@@ -43,13 +198,20 @@ export default function AdminWorkload() {
     setActiveTabMap((prev) => ({ ...prev, [staffId]: tab }));
   }
 
-  // filter staff list by the search box at the bottom
-  const filteredStaff = staffMembers.filter((s) =>
+  const filteredStaff = staffList.filter((s) =>
     s.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  if (loading) {
+    return (
+      <Layout userName={user?.full_name || user?.email} isAdmin navSubtitle={user?.full_name || user?.email}>
+        <LoadingSpinner text="Loading workload..." />
+      </Layout>
+    );
+  }
+
   return (
-    <Layout userName="Dr. Sarah Thompson" isAdmin navSubtitle="Dr. Sarah Thompson">
+    <Layout userName={user?.full_name || user?.email} isAdmin navSubtitle={user?.full_name || user?.email}>
       <div className="admin-workload" id="admin-workload-page">
         <div className="workload-header">
           <h2 className="page-title">Workload</h2>
@@ -60,10 +222,10 @@ export default function AdminWorkload() {
 
         {/* staff cards — one per team member */}
         <div className="staff-list" id="staff-list">
-          {staffMembers.map((staff) => {
+          {filteredStaff.map((staff) => {
             const isExpanded = expandedUser === staff.id;
             const tab = getActiveTab(staff.id);
-            const tasks = staffTasks[staff.id]?.[tab] || [];
+            const tasks = staffData[staff.id]?.[tab] || [];
 
             // sum all three categories for the overall bar
             const totalUsed = staff.teaching.used + staff.research.used + staff.administration.used;
@@ -150,7 +312,11 @@ export default function AdminWorkload() {
                         ))}
                       </tbody>
                     </table>
-                    <button className="btn-add-task" id={`btn-add-task-${staff.id}`}>
+                    <button 
+                      className="btn-add-task" 
+                      id={`btn-add-task-${staff.id}`}
+                      onClick={() => handleAddTask(staff.id, tab)}
+                    >
                       + add task
                     </button>
                   </div>
@@ -182,7 +348,7 @@ export default function AdminWorkload() {
                 <span className="people-name">{staff.shortName}</span>
               </div>
             ))}
-            <div className="people-card add-people" id="btn-add-people">
+            <div className="people-card add-people" id="btn-add-people" onClick={handleAddPerson}>
               <div className="people-avatar add">+</div>
               <span className="people-name add-label">add new people</span>
             </div>

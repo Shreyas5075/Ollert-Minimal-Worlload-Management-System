@@ -1,32 +1,47 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import campusImg from '../assets/images/campus.png';
 import './LoginPage.css';
+import { useAuth } from '../context/AuthContext';
 
 /*
   Login screen.
   Left half shows the campus photo, right half has the form.
-  Since we don't have a real auth backend yet, clicking login
-  just routes to the appropriate dashboard based on which mode
-  button is selected. The mode switcher is only here for the
-  prototype demo — it'll be removed once LDAP integration is done.
+  Uses AuthContext to hit the backend /auth/login.
 */
 export default function LoginPage() {
   const navigate = useNavigate();
+  const { login, user } = useAuth();
 
   const [username, setUsername]   = useState('');
   const [password, setPassword]   = useState('');
-  const [loginMode, setLoginMode] = useState('standard');
+  const [error, setError]         = useState('');
+  const [loading, setLoading]     = useState(false);
 
-  function handleLogin(e) {
+  useEffect(() => {
+    if (user) {
+      if (user.is_admin) {
+        navigate('/admin/dashboard', { replace: true });
+      } else {
+        navigate('/user/dashboard', { replace: true });
+      }
+    }
+  }, [user, navigate]);
+
+  async function handleLogin(e) {
     e.preventDefault();
+    setError('');
+    setLoading(true);
 
-    // TODO- actually validate creds once the API is ready
-    if (loginMode === 'admin') {
-      navigate('/admin/dashboard');
-    } else {
-      navigate('/user/dashboard');
+    try {
+      // Use email (username) and password
+      await login(username, password);
+      // Navigation is handled by useEffect when user changes
+    } catch (err) {
+      setError(err.message || 'Login failed');
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -72,31 +87,11 @@ export default function LoginPage() {
                 />
               </div>
 
-              <button type="submit" className="login-btn" id="btn-login">
-                Login
+              <button type="submit" className="login-btn" id="btn-login" disabled={loading}>
+                {loading ? 'Logging in...' : 'Login'}
               </button>
+              {error && <div className="login-error-message" style={{ color: 'red', marginTop: '1rem' }}>{error}</div>}
             </form>
-
-            {/* demo-only mode switcher — lets evaluator test both roles */}
-            <div className="login-mode-switcher" id="login-mode-switcher">
-              <span className="mode-label">Login as:</span>
-              <div className="mode-toggle">
-                <button
-                  className={`mode-btn ${loginMode === 'standard' ? 'active' : ''}`}
-                  onClick={() => setLoginMode('standard')}
-                  id="btn-mode-standard"
-                >
-                  Standard User
-                </button>
-                <button
-                  className={`mode-btn ${loginMode === 'admin' ? 'active' : ''}`}
-                  onClick={() => setLoginMode('admin')}
-                  id="btn-mode-admin"
-                >
-                  Admin User
-                </button>
-              </div>
-            </div>
           </div>
         </div>
       </div>

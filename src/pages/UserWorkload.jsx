@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Layout from '../components/Layout';
 import StatusBadge from '../components/StatusBadge';
-import { rolesHistory, standardUserWorkload } from '../data/mockData';
+import { useAuth } from '../context/AuthContext';
+import { api } from '../api';
+import LoadingSpinner from '../components/LoadingSpinner';
+import './UserWorkload.css';
 import './UserWorkload.css';
 
 const TABS = ['Teaching', 'Research', 'Administration'];
@@ -15,14 +18,101 @@ const TABS = ['Teaching', 'Research', 'Administration'];
   were sub-items under Workload. Now they live as tabs on this page.
 */
 export default function UserWorkload() {
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState('Teaching');
+  const [workload, setWorkload] = useState({
+    teaching: { used: 0, total: 100 },
+    research: { used: 0, total: 100 },
+    administration: { used: 0, total: 100 }
+  });
+  const [tasks, setTasks] = useState({
+    teaching: [],
+    research: [],
+    administration: []
+  });
+  const [loading, setLoading] = useState(true);
 
-  const { teaching, research, administration } = standardUserWorkload;
+  useEffect(() => {
+    if (user) {
+      api.getMeAssignments().then(async (assignments) => {
+        const uniqueRoleIds = [...new Set(assignments.map(a => a.role_id))];
+        const rolePromises = uniqueRoleIds.map(id => api.getRole(id).catch(() => null));
+        const rolesList = await Promise.all(rolePromises);
+        
+        const rolesMap = new Map();
+        rolesList.forEach(r => { if (r && r.role_id) rolesMap.set(r.role_id, r); });
+
+        let teachingHrs = 0;
+        let researchHrs = 0;
+        let adminHrs = 0;
+        
+        const newTasks = { teaching: [], research: [], administration: [] };
+        
+        assignments.forEach(a => {
+          const dueDateStr = a.due_date || '';
+          // Filter to only include tasks due in 2026
+          if (!dueDateStr.includes('2026')) return;
+
+          const role = rolesMap.get(a.role_id) || {};
+          const hrs = a.allocated_hrs || 0;
+          const categoryTitle = (role.category || '').toLowerCase();
+
+          let catKey = 'administration';
+          if (categoryTitle.includes('teach')) catKey = 'teaching';
+          else if (categoryTitle.includes('research')) catKey = 'research';
+
+          if (catKey === 'teaching') teachingHrs += hrs;
+          else if (catKey === 'research') researchHrs += hrs;
+          else adminHrs += hrs;
+
+          newTasks[catKey].push({
+            id: a.assign_id || Math.random().toString(),
+            task: role.title || 'Unknown Task',
+            totalHour: hrs + ' Hour',
+            dueDate: a.due_date || 'No Date',
+            status: a.status || 'Not started',
+            notes: a.notes || ''
+          });
+        });
+
+        // Add local mock tasks assigned by the admin
+        const saved = localStorage.getItem('ollert_admin_tasks');
+        const localTasks = saved ? JSON.parse(saved) : [];
+        const myId = user.user_id || user.id;
+
+        localTasks.forEach(lt => {
+          // ensure loose equality to match both string "id" and integer id
+          if (String(lt.userId) === String(myId)) {
+            const ltCat = lt.category.toLowerCase();
+            const hrs = parseInt(lt.taskData.totalHour) || 0;
+            
+            if (ltCat === 'teaching') teachingHrs += hrs;
+            else if (ltCat === 'research') researchHrs += hrs;
+            else adminHrs += hrs;
+            
+            if (newTasks[ltCat]) {
+              newTasks[ltCat].push(lt.taskData);
+            }
+          }
+        });
+
+        setWorkload({
+          teaching: { used: teachingHrs, total: 100 },
+          research: { used: researchHrs, total: 100 },
+          administration: { used: adminHrs, total: 100 }
+        });
+        setTasks(newTasks);
+        setLoading(false);
+      });
+    }
+  }, [user]);
+
+  const { teaching, research, administration } = workload;
 
   // combined status bar — all three categories rolled up
   const totalUsed = teaching.used + research.used + administration.used;
   const totalMax  = teaching.total + research.total + administration.total;
-  const overallPct = Math.round((totalUsed / totalMax) * 100);
+  const overallPct = totalMax === 0 ? 0 : Math.round((totalUsed / totalMax) * 100);
 
   // colour-code: green < 50%, amber 50-74%, red >= 75%
   let statusColor = '#43a047';
@@ -36,11 +126,18 @@ export default function UserWorkload() {
   }
 
   // grab 2026 tasks for the selected category
-  const categoryData = rolesHistory[activeTab.toLowerCase()] || {};
-  const tasks2026 = categoryData['2026'] || [];
+  const tasks2026 = tasks[activeTab.toLowerCase()] || [];
+
+  if (loading) {
+    return (
+      <Layout userName={user?.full_name || user?.email} navSubtitle={user?.full_name || user?.email}>
+        <LoadingSpinner text="Loading workload..." />
+      </Layout>
+    );
+  }
 
   return (
-    <Layout userName="Zulikram Zainuddin" navSubtitle="Zulikram Zainuddin">
+    <Layout userName={user?.full_name || user?.email} navSubtitle={user?.full_name || user?.email}>
       <div className="user-workload" id="user-workload-page">
         <div className="workload-header">
           <h2 className="page-title">Workload 2026</h2>

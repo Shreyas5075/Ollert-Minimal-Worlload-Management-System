@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Layout from '../components/Layout';
 import { initialNotes } from '../data/mockData';
 import './NotesPage.css';
@@ -21,7 +21,23 @@ const PRIORITIES  = ['all', 'high', 'medium', 'low'];
   TODO: hook up to localStorage at minimum so notes survive page refresh.
 */
 export default function NotesPage({ isAdmin = false }) {
-  const [notes, setNotes] = useState(initialNotes);
+  const storageKey = `ollert_notes_${isAdmin ? 'admin' : 'user'}`;
+
+  const [notes, setNotes] = useState(() => {
+    const saved = localStorage.getItem(storageKey);
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        return initialNotes;
+      }
+    }
+    return initialNotes;
+  });
+
+  useEffect(() => {
+    localStorage.setItem(storageKey, JSON.stringify(notes));
+  }, [notes, storageKey]);
 
   // new note form state
   const [newNoteText, setNewNoteText]         = useState('');

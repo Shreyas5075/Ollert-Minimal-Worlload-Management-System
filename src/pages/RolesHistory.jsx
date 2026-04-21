@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import StatusBadge from '../components/StatusBadge';
+import { useAuth } from '../context/AuthContext';
 import { rolesHistory } from '../data/mockData';
 import './RolesHistory.css';
 
@@ -19,6 +20,7 @@ const TABS = ['Teaching', 'Research', 'Administration'];
   so we read that on mount and pre-select the right tab.
 */
 export default function RolesHistory() {
+  const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -35,7 +37,7 @@ export default function RolesHistory() {
   const years = Object.keys(categoryData).sort();
 
   return (
-    <Layout userName="Zulikram Zainuddin" navSubtitle="Zulikram Zainuddin">
+    <Layout userName={user?.full_name || user?.email} isAdmin={user?.is_admin} navSubtitle={user?.full_name || user?.email}>
       <div className="roles-history" id="roles-history-page">
         <h2 className="page-title">Roles History</h2>
 
@@ -86,7 +88,7 @@ export default function RolesHistory() {
                   <tr
                     key={task.id}
                     className="task-row"
-                    onClick={() => navigate('/user/role-detail')}
+                    onClick={() => navigate(user?.is_admin ? '/admin/role-detail' : '/user/role-detail')}
                   >
                     <td className="task-name">{task.task}</td>
                     <td>{task.totalHour}</td>
