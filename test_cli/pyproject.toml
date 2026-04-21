@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ollert_test"
+version = "1.0.1"
+authors = [
+  {name = "Thomas Austin", email = "tomaustindev@gmail.com"}
+]
+description = "A testing environment for the Ollert Flask app."
+license = "MIT"
+license-files = ["LICEN[CS]E.*"]
+keywords = ["minimal", "workload", "management", "system", "ollert"]
+
+dependencies = [
+  "requests"
+]
+requires-python = ">=3.8"
+
+[project.scripts]
+ollert_test = "ollert_test.cli:entry"
+

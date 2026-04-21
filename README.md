@@ -1,16 +1,29 @@
-# React + Vite
+# A web-based minimal workload managment system.
+Please find the official documentation hosted at my [GitHub Pages](https://tomaustindev.github.io/ollert/).
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# Dev Notes
 
-Currently, two official plugins are available:
+TODO: implement is_active
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Data Structs
+- Role = {ID, activity_category, name, users}
+- User = {ID, name, list_of_roles (past and current)}
 
-## React Compiler
+## Database Endpoints
+- CreateRole(ID, activity_category, name, users (optional)) -> (API request to DB)
+- GetRole(ID or name) -> Role
+- AssignRole(User, Role) -> (API request to DB)
+- DeleteRole(Role) -> (API request to DB)
+  - Important that the role is only removed from current users and history is preserved.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- CreateUser(ID, name, roles (optional))
+- GetUser(ID or name) -> User
+- DeleteUser(User) -> (API request to DB)
 
-## Expanding the ESLint configuration
+## Saad's Notes
+- Whats happening:
+- We have an endpoint caled /auth/me
+- When front end logs in a user, they can get a session from the response, in the session, there is an auth token.
+- We can use that auth token we can get a user id, this user id links to a table we have called profiile
+- Then we can retrieve information on the user from the profile table
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.

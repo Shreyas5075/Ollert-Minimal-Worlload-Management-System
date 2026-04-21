@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ollert"
+version = "1.0.1"
+authors = [
+  {name = "Thomas Austin", email = "tomaustindev@gmail.com"}
+]
+description = "Ollert Flask app."
+license = "MIT"
+license-files = ["LICEN[CS]E.*"]
+keywords = ["minimal", "workload", "management", "system", "ollert"]
+
+dependencies = [
+  "flask",
+  "python-dotenv",
+  "supabase"
+]
+requires-python = ">=3.8"
+
